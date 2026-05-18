@@ -58,3 +58,40 @@ Saya memilih perubahan yang sederhana karena aplikasi original sudah memiliki fu
 Fitur **Pesan Cepat** ditambahkan agar user lebih mudah memulai percakapan. Selain itu, tampilan login dan sidebar dibuat lebih jelas supaya aplikasi terlihat lebih rapi dan mudah dipahami.
 
 Validasi input kosong juga ditambahkan agar pesan yang dikirim tetap bermakna dan tidak menghasilkan chat kosong.
+
+## Bonus: Change the websocket server!
+
+Pada bonus ini saya menyesuaikan websocket server Rust, yang sebelumnya dibuat pada tutorial 2, yang ada di folder `chat-async` supaya bisa dipakai oleh client `YewChat`. Sebelumnya server Rust hanya mengirim dan menerima teks biasa. Masalahnya, client YewChat mengirim pesan websocket dalam bentuk teks juga, tetapi isi teksnya adalah JSON.
+
+Contoh pesan register dari YewChat:
+
+```json
+{"messageType":"register","data":"Mirza","dataArray":null}
+```
+
+Contoh pesan chat dari YewChat:
+
+```json
+{"messageType":"message","data":"Halo","dataArray":null}
+```
+
+### Perubahan yang Saya Buat
+
+1. Menambahkan `serde` dan `serde_json` pada `chat-async`.
+2. Membuat struct `WebSocketMessage` agar format JSON server sama dengan format yang dipakai YewChat.
+3. Saat client mengirim `register`, server menyimpan username berdasarkan koneksi client.
+4. Server mengirim daftar user dalam bentuk JSON dengan `messageType: "users"`.
+5. Saat client mengirim pesan chat, server membroadcast pesan dalam format JSON dengan `messageType: "message"`.
+6. Server tidak lagi mengirim teks biasa seperti `Welcome to chat!`, karena pesan seperti itu tidak bisa diparse oleh YewChat.
+
+### Mengapa Perubahan Ini Berhasil
+
+Perubahan ini berhasil karena format komunikasi server sudah mengikuti format yang diharapkan oleh client YewChat. Walaupun websocket mengirim data sebagai teks, isi teks tersebut sekarang adalah JSON yang bisa di-deserialize oleh client.
+
+Dengan begitu, YewChat bisa melakukan register user, menerima daftar user online, menerima pesan chat dari server, dan tetap menampilkan avatar serta isi pesan seperti sebelumnya.
+
+### Pendapat Saya
+
+Saya lebih memilih versi Rust untuk websocket server karena lebih cocok dengan project ini yang juga memakai Rust dan Yew di sisi client. Rust juga terasa lebih aman untuk mengatur tipe data JSON karena format pesannya bisa dibuat jelas lewat struct.
+
+Namun, versi JavaScript lebih cepat dibuat dan lebih mudah dipahami untuk contoh sederhana. Jadi kalau tujuannya belajar konsep websocket, JavaScript lebih praktis. Tetapi kalau ingin project yang lebih rapi dan konsisten dengan ekosistem Rust, saya lebih memilih server Rust.
